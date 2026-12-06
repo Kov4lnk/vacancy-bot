@@ -1,0 +1,23 @@
+{
+  "name": "vacancy-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Finds QA vacancies and sends them to Telegram",
+  "scripts": {
+    "start": "node --env-file=.env --import tsx src/index.ts",
+    "chat-id": "node --env-file=.env --import tsx src/get-chat-id.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "rss-parser": "^3.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

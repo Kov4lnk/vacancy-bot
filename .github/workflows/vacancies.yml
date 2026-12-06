@@ -1,0 +1,42 @@
+name: Send new vacancies
+
+on:
+  schedule:
+    - cron: "0 * * * *" # every hour (UTC); the code itself skips 01:00–07:59 Kyiv time
+  workflow_dispatch: # lets you run it by hand from the Actions tab
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Bring back the list of already-sent vacancies from the previous run.
+      - name: Restore memory
+        uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - name: Send new vacancies
+        run: node --import tsx src/index.ts
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_SEND: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+
+      # Save the updated list for the next run.
+      - name: Save memory
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: data
+          key: seen-${{ github.run_id }}
