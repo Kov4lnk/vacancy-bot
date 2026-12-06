@@ -1,36 +1,31 @@
 # vacancy-bot
 
-Бот, який знаходить QA-вакансії і надсилає їх у Telegram.
+A Telegram bot that finds QA vacancies and sends me only the new ones.
 
-**Етап 1:** бере 5 найсвіжіших QA-вакансій з DOU (RSS) і надсилає їх тобі в Telegram.
+Built with TypeScript and Node.js, runs on a schedule with GitHub Actions. Developed with AI assistance (Claude); design decisions, testing and maintenance are mine.
 
-## Що потрібно
+## What it does now
 
-- Node.js 20.6 або новіший (`node -v`)
-- Акаунт у Telegram
+- Reads the QA vacancies feed from [DOU](https://jobs.dou.ua/vacancies/?category=QA) (RSS)
+- Remembers what was already sent, so each vacancy arrives only once
+- Runs every hour, sends messages only between 08:00 and 24:00 Kyiv time
 
-## Запуск
+## Roadmap
 
-1. Розпакуй проєкт і в його папці виконай:
-   ```
-   npm install
-   ```
-2. Створи бота: у Telegram відкрий **@BotFather** → `/newbot` → дай ім'я → скопіюй **токен**.
-3. Скопіюй `.env.example` у файл `.env` і встав токен:
-   ```
-   TELEGRAM_BOT_TOKEN=123456:ABC...
-   ```
-4. Напиши своєму боту будь-яке повідомлення (наприклад, `/start`), потім виконай:
-   ```
-   npm run chat-id
-   ```
-   Скопіюй число в `.env` як `TELEGRAM_CHAT_ID`.
-5. Запусти:
-   ```
-   npm start
-   ```
-   У Telegram має прийти повідомлення з 5 вакансіями.
+1. ~~DOU feed → Telegram~~
+2. ~~No duplicates, hourly schedule~~
+3. More sources (QA Job Board, Djinni) + filters (remote only, QA/SDET only)
+4. AI fit score against my profile
+5. Forward a LinkedIn post to the bot and get a score back
+6. Tests and CI
 
-## Важливо
+## Run locally
 
-- Файл `.env` з токеном не потрапляє в git (він у `.gitignore`). Нікому не показуй токен.
+1. `npm install`
+2. Copy `.env.example` to `.env` and fill in the values (no quotes)
+3. `npm run chat-id` — prints your Telegram chat ID after you message the bot
+4. `npm start` — sends new vacancies (`FORCE_SEND=1` in `.env` skips the time check)
+
+## Run on GitHub
+
+Add two repository secrets in **Settings → Secrets and variables → Actions**: `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. The workflow in `.github/workflows/vacancies.yml` runs every hour; you can also start it by hand in the **Actions** tab.
